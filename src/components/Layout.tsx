@@ -7,6 +7,7 @@ import { siteContent } from '../data/site'
 
 const navItems = [
   { label: 'Work', to: '/portfolio' },
+  { label: 'Map', to: '/map' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ]

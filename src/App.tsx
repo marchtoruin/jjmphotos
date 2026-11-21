@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './components/Layout'
@@ -8,6 +9,8 @@ import { GalleryPage } from './pages/GalleryPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PortfolioPage } from './pages/PortfolioPage'
+
+const MapPage = lazy(() => import('./pages/MapPage').then(({ MapPage }) => ({ default: MapPage })))
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -26,6 +29,7 @@ function AnimatedRoutes() {
           <Route path="/" element={<HomePage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/portfolio/:categorySlug" element={<GalleryPage />} />
+          <Route path="/map" element={<Suspense fallback={null}><MapPage /></Suspense>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/challenges" element={<ChallengesPage />} />

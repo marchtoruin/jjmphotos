@@ -26,3 +26,4 @@ scripts/.baseline-photos.json
 *.njsproj
 *.sln
 *.sw?
+/src/data/__fixtures__/savedPins.fixture.json

@@ -25,9 +25,43 @@
     {
       "folder": "Fine Art & Personal Work",
       "slug": "fine-art"
+    },
+    {
+      "folder": "Memory Lane Map",
+      "slug": "memory-lane-map"
     }
   ],
   "photos": {
+    "BK7A3167.jpg": {
+      "id": "map-edmonds-kingston-ferry",
+      "title": "Rainbow Ferry",
+      "description": "Rainbow Ferry",
+      "location": "Kingston, Washington"
+    },
+    "BK7A3135.jpg": {
+      "id": "map-carpenter-lake",
+      "title": "Skeletal Tree",
+      "description": "Skeletal Tree",
+      "location": "Kingston, Washington"
+    },
+    "BK7A1918.jpg": {
+      "id": "map-washington-park-arboretum",
+      "title": "Japanese Maples",
+      "description": "Japanese Maples",
+      "location": "Seattle, Washington"
+    },
+    "BK7A2735.jpg": {
+      "id": "map-deception-pass",
+      "title": "Deception Pass",
+      "description": "Deception Pass",
+      "location": "Oak Harbor, Washington"
+    },
+    "BK7A2191.jpg": {
+      "id": "map-columbia-river-gorge",
+      "title": "Stonehenge Memorial",
+      "description": "Stonehenge Memorial",
+      "location": "Maryhill, Washington"
+    },
     "BK7A0579.jpg": {
       "id": "tl-01",
       "title": "Blue Hour Marina",

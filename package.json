@@ -10,7 +10,8 @@
     "build": "npm run photos:build && tsc && vite build",
     "preview": "vite preview",
     "photos:check": "npm run photos:build && tsc --noEmit",
-    "test": "npm run photos:test"
+    "test": "npm run photos:test && node --test scripts/test-map.mjs && node scripts/browser-qa-map.mjs",
+    "test:browser": "node scripts/browser-qa-map.mjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -23,7 +24,11 @@
     "vite": "^8.3.0"
   },
   "dependencies": {
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
+    "@types/leaflet": "^1.9.22",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.55.0",
+    "maplibre-gl": "^6.19.0",
     "motion": "^14.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
