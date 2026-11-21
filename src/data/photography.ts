@@ -7,6 +7,7 @@ export type CategorySlug =
   | 'architecture-spaces'
   | 'fine-art'
   | 'people-moments'
+  | 'memory-lane-map'
 
 interface GalleryPlacement {
   slug: CategorySlug

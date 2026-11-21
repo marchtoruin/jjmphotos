@@ -62,8 +62,8 @@ export function Lightbox({
     if (!isOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
-      if (event.key === 'ArrowLeft') previous()
-      if (event.key === 'ArrowRight') next()
+      if (event.key === 'ArrowLeft' && photos.length > 1) previous()
+      if (event.key === 'ArrowRight' && photos.length > 1) next()
       if (event.key === 'Tab') {
         const controls = dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
         if (!controls?.length) return
@@ -121,7 +121,7 @@ export function Lightbox({
 
           <motion.div
             className="lightbox-stage relative flex min-h-0 flex-1 items-center justify-center px-5 md:px-20"
-            drag={reduceMotion ? false : 'x'}
+            drag={reduceMotion || photos.length <= 1 ? false : 'x'}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.12}
             onDragEnd={(_, info) => {
@@ -177,22 +177,26 @@ export function Lightbox({
               </motion.div>
             </AnimatePresence>
 
-            <button
-              type="button"
-              onClick={previous}
-              className="lightbox-arrow left-3 md:left-6"
-              aria-label="Previous photograph"
-            >
-              <ArrowLeft size={20} strokeWidth={1.4} />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              className="lightbox-arrow right-3 md:right-6"
-              aria-label="Next photograph"
-            >
-              <ArrowRight size={20} strokeWidth={1.4} />
-            </button>
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={previous}
+                  className="lightbox-arrow left-3 md:left-6"
+                  aria-label="Previous photograph"
+                >
+                  <ArrowLeft size={20} strokeWidth={1.4} />
+                </button>
+                <button
+                  type="button"
+                  onClick={next}
+                  className="lightbox-arrow right-3 md:right-6"
+                  aria-label="Next photograph"
+                >
+                  <ArrowRight size={20} strokeWidth={1.4} />
+                </button>
+              </>
+            )}
           </motion.div>
 
           <div className="flex min-h-20 items-start justify-between gap-5 px-5 py-4 md:px-8">
