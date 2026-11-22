@@ -95,7 +95,7 @@ export function Lightbox({
       {photo && (
         <motion.div
           ref={dialog}
-          className="fixed inset-0 z-50 flex flex-col bg-void/98"
+          className="fixed inset-0 z-[1000] flex flex-col bg-void/98"
           role="dialog"
           aria-modal="true"
           aria-label={`Viewing ${photo.title}`}

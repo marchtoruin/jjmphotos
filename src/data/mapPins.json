@@ -115,5 +115,18 @@
     "photoId": "jp-05",
     "frameTitle": "Akihabara in the Rain",
     "isFerry": false
+  },
+  {
+    "id": "pin-mwqzembd",
+    "title": "Edmonds Ferry",
+    "location": "Edmonds, Washington",
+    "lat": 47.81306,
+    "lng": -122.38444,
+    "date": "Nov 15, 2026",
+    "lens": "Canon RF 28-70mm F2.8 IS STM",
+    "note": "Beach and Birds",
+    "photoId": "map-edmonds-ferry",
+    "frameTitle": "Beach and Birds",
+    "isFerry": true
   }
 ]

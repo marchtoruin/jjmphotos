@@ -2,7 +2,11 @@
 
 You manage the site by moving files in `photos/originals/`. You do not need to edit React code, resize images, or type JSON for everyday changes.
 
+Drag finished exports into `photos/originals/Photo Drop/` to add them to **Recent Work**. Give each file the name you want displayed. The next local build includes the photos. To publish, include the new files in the changes you send to GitHub.
+
 Each folder is a gallery:
+
+- `Photo Drop` (Recent Work)
 
 - `Atmosphere`
 - `Japan`
@@ -69,13 +73,12 @@ Delete the file from its folder. The next build removes it from the website and 
 
 ## Homepage hero, featured photos, and the About portrait
 
-The homepage still is a separate 16:9 crop in `photos/hero/`. It is optimized by the same pipeline and does not replace the gallery original.
-
-The photograph that still belongs to is marked in `photos/metadata.json`:
+Mark the homepage photograph with `hero: true` in `photos/metadata.json`. The homepage uses that photograph unless its metadata specifies a `heroCrop` filename in `photos/hero/`. The pipeline optimizes the crop separately from the gallery original.
 
 ```json
 "BK7A1058.jpg": {
-  "hero": true
+  "hero": true,
+  "heroCrop": "moss-portal-16x9.jpg"
 }
 ```
 

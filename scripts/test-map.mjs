@@ -7,7 +7,7 @@ test('Map seed locations data integrity', async () => {
   const content = await readFile('src/data/mapPins.json', 'utf8')
   const pins = JSON.parse(content)
 
-  assert.equal(pins.length, 9, 'Must preserve all nine seed locations')
+  assert.equal(new Set(pins.map((pin) => pin.id)).size, pins.length, 'Pin IDs must be unique')
 
   const expectedSeeds = [
     { id: 'narbeck-wetland', lat: 47.93515, lng: -122.26048, hasLens: true },
@@ -19,6 +19,7 @@ test('Map seed locations data integrity', async () => {
     { id: 'deception-pass', lat: 48.40525, lng: -122.64469 },
     { id: 'columbia-river-gorge', lat: 45.69436, lng: -120.80604 },
     { id: 'akihabara', lat: 35.69836, lng: 139.77313, hasLens: true },
+    { id: 'pin-mwqzembd', lat: 47.81306, lng: -122.38444, isFerry: true },
   ]
 
   for (const exp of expectedSeeds) {
@@ -61,6 +62,9 @@ test('Metadata and frame attachment verification', async () => {
   assert.equal(edmonds.photoId, 'tl-15', 'Edmonds uses the selected portfolio frame')
   assert.equal(edmonds.date, 'Oct 2, 2026', 'Edmonds date matches the photo metadata')
   assert.equal(edmonds.lens, 'Canon RF 28-70mm F2.8 IS STM', 'Edmonds lens matches the photo metadata')
+  const edmondsFerry = pins.find((pin) => pin.id === 'pin-mwqzembd')
+  assert.equal(edmondsFerry.note, 'Beach and Birds')
+  assert.equal(edmondsFerry.photoId, 'map-edmonds-ferry')
 })
 
 test('Lightbox hides carousel controls when single photo', async () => {
