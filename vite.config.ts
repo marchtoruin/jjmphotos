@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { preparePhotoUploads } from './scripts/photo-privacy.mjs'
 
 const runFile = promisify(execFile)
 
@@ -49,16 +50,13 @@ function adminApiPlugin(): Plugin {
               const path = await import('node:path')
               const payload = JSON.parse(body)
 
-              const files = payload.files ?? []
-              const photoPath = /^photos\/(?:originals|hero)\/(?:[^/\\:]+\/)*[^/\\:]+$/i
-              if (!Array.isArray(files) || files.some((file) =>
-                typeof file?.path !== 'string' || !photoPath.test(file.path) ||
-                file.path.split('/').some((segment) => segment === '.' || segment === '..') ||
-                typeof file.contentBase64 !== 'string'
-              )) {
+              let photos: { path: string; data: Buffer }[]
+              try {
+                photos = preparePhotoUploads(payload.files)
+              } catch (error) {
                 res.statusCode = 400
                 res.setHeader('Content-Type', 'application/json')
-                res.end(JSON.stringify({ error: 'Invalid photo upload.' }))
+                res.end(JSON.stringify({ error: (error as Error).message }))
                 return
               }
 
@@ -82,13 +80,13 @@ function adminApiPlugin(): Plugin {
                 )
               }
 
-              for (const file of files) {
+              for (const file of photos) {
                 const targetPath = path.join(process.cwd(), file.path)
                 await fs.mkdir(path.dirname(targetPath), { recursive: true })
-                await fs.writeFile(targetPath, Buffer.from(file.contentBase64, 'base64'))
+                await fs.writeFile(targetPath, file.data)
               }
 
-              if (payload.metadata || files.length) {
+              if (payload.metadata || photos.length) {
                 await runFile(process.execPath, ['scripts/build-photos.mjs'])
               }
 

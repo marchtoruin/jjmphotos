@@ -1,54 +1,12 @@
-import crypto from 'node:crypto'
-import type { Context } from '@netlify/functions'
+import type { Config, Context } from '@netlify/functions'
+import { verifySession } from '../lib/session.mts'
+import { preparePhotoUploads } from '../../scripts/photo-privacy.mjs'
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'marchtoruin/jjmphotos'
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main'
 
-function getSecretKey(): string {
-  const secret = process.env.SESSION_SECRET
-  if (!secret) {
-    throw new Error('SESSION_SECRET is not configured')
-  }
-  return secret
-}
-
-function signSession(timestamp: number): string {
-  const secret = getSecretKey()
-  const hmac = crypto.createHmac('sha256', secret)
-  hmac.update(String(timestamp))
-  return `${timestamp}.${hmac.digest('hex')}`
-}
-
-function verifySession(cookieHeader?: string | null): boolean {
-  if (!cookieHeader) return false
-  if (!process.env.SESSION_SECRET) return false
-  const match = cookieHeader.match(/admin_session=([^;]+)/)
-  if (!match) return false
-
-  const cookieVal = match[1]
-  const [timestampStr, signature] = cookieVal.split('.')
-  if (!timestampStr || !signature) return false
-
-  const timestamp = Number(timestampStr)
-  if (isNaN(timestamp)) return false
-
-  // Expire after 7 days
-  const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
-  if (Date.now() - timestamp > MAX_AGE_MS) return false
-
-  try {
-    const secret = getSecretKey()
-    const expectedHmac = crypto.createHmac('sha256', secret).update(timestampStr).digest('hex')
-    if (signature.length !== expectedHmac.length) return false
-    return crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedHmac, 'hex'))
-  } catch {
-    return false
-  }
-}
-
 export default async (req: Request, _context: Context) => {
-  const url = new URL(req.url)
-  const pathname = url.pathname.replace(/^\/\.netlify\/functions\/admin-api/, '/api/admin')
+  const { pathname } = new URL(req.url)
 
   // 1. Session check
   if (pathname === '/api/admin/session' && req.method === 'GET') {
@@ -72,59 +30,7 @@ export default async (req: Request, _context: Context) => {
     })
   }
 
-  // 2. Login
-  if (pathname === '/api/admin/login' && req.method === 'POST') {
-    let body: any
-    try {
-      body = await req.json()
-    } catch {
-      return new Response(JSON.stringify({ error: 'Malformed request' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-
-    if (!process.env.ADMIN_PASSWORD) {
-      return new Response(
-        JSON.stringify({ error: 'Server configuration error: ADMIN_PASSWORD is not configured' }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      )
-    }
-
-    if (!process.env.SESSION_SECRET) {
-      return new Response(
-        JSON.stringify({ error: 'Server configuration error: SESSION_SECRET is not configured' }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      )
-    }
-
-    if (!body || !body.password || body.password !== process.env.ADMIN_PASSWORD) {
-      return new Response(JSON.stringify({ error: 'Invalid password' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-
-    const sessionCookie = signSession(Date.now())
-    const isSecure = url.protocol === 'https:'
-    const cookieHeader = `admin_session=${sessionCookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 86400}${isSecure ? '; Secure' : ''}`
-
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Set-Cookie': cookieHeader,
-      },
-    })
-  }
-
-  // 3. Logout
+  // 2. Logout
   if (pathname === '/api/admin/logout' && req.method === 'POST') {
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -135,7 +41,7 @@ export default async (req: Request, _context: Context) => {
     })
   }
 
-  // 4. Save and Publish
+  // 3. Save and Publish
   if (pathname === '/api/admin/save' && req.method === 'POST') {
     // Strictly verify session before any mutation
     if (!verifySession(req.headers.get('cookie'))) {
@@ -159,8 +65,29 @@ export default async (req: Request, _context: Context) => {
       )
     }
 
+    let payload: any
+    let photos: { path: string; data: Buffer }[]
     try {
-      const payload = await req.json()
+      payload = await req.json()
+      const isObject = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value)
+      if (
+        !isObject(payload) ||
+        (payload.pins && !Array.isArray(payload.pins)) ||
+        (payload.metadata && !isObject(payload.metadata)) ||
+        (payload.siteContent && !isObject(payload.siteContent))
+      ) {
+        throw new Error('Invalid save request.')
+      }
+      // Only photo folders are writable, and every photo is cleaned before it leaves.
+      photos = preparePhotoUploads(payload.files)
+    } catch (err: any) {
+      return new Response(JSON.stringify({ error: err.message || 'Invalid save request.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    try {
 
       // Atomic GitHub commit engine
       const headers = {
@@ -218,15 +145,15 @@ export default async (req: Request, _context: Context) => {
         }
 
         // Upload any image blobs
-        if (Array.isArray(payload.files)) {
-          for (const file of payload.files) {
+        if (photos.length > 0) {
+          for (const file of photos) {
             const blobRes = await fetch(
               `https://api.github.com/repos/${GITHUB_REPO}/git/blobs`,
               {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({
-                  content: file.contentBase64,
+                  content: file.data.toString('base64'),
                   encoding: 'base64',
                 }),
               },
@@ -307,4 +234,9 @@ export default async (req: Request, _context: Context) => {
   }
 
   return new Response('Not found', { status: 404 })
+}
+
+// Login is a separate function so that its attempts can be limited.
+export const config: Config = {
+  path: ['/api/admin/session', '/api/admin/logout', '/api/admin/save'],
 }

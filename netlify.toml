@@ -3,11 +3,6 @@
   publish = "dist"
   functions = "netlify/functions"
 
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/admin-api/:splat"
-  status = 200
-
 # Notesferatu is a separate static application. Keep these before the photo SPA.
 # Netlify normalizes trailing slashes when matching. Rewrite both forms directly;
 # redirecting this path to itself with a slash causes a redirect loop.

@@ -21,6 +21,9 @@ export async function loginAdmin(password: string): Promise<{ success: boolean; 
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),
     })
+    if (res.status === 429) {
+      return { success: false, error: 'Too many attempts. Wait three minutes and try again.' }
+    }
     const data = await res.json()
     if (!res.ok) {
       return { success: false, error: data.error || 'Authentication rejected' }

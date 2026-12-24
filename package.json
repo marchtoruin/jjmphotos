@@ -10,7 +10,7 @@
     "build": "npm run photos:build && tsc && vite build",
     "preview": "vite preview",
     "photos:check": "npm run photos:build && tsc --noEmit",
-    "test": "npm run photos:test && node --test scripts/test-map.mjs && node --test scripts/test-admin-auth.mjs && node scripts/browser-qa-map.mjs",
+    "test": "npm run photos:test && node --test scripts/test-photo-privacy.mjs && node --test scripts/test-map.mjs && node --test scripts/test-admin-auth.mjs && node scripts/browser-qa-map.mjs",
     "test:admin": "node --test scripts/test-admin-auth.mjs",
     "test:browser": "node scripts/browser-qa-map.mjs"
   },

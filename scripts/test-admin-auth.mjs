@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import handler from '../netlify/functions/admin-api.mts'
+import handler, { config as adminConfig } from '../netlify/functions/admin-api.mts'
+import loginHandler, { config as loginConfig } from '../netlify/functions/admin-login.mts'
 
 const BASE_URL = 'https://jjmphotos.com'
 
@@ -15,7 +16,7 @@ test('Fail closed: Missing ADMIN_PASSWORD rejects login with 500', async () => {
     body: JSON.stringify({ password: 'any-password' }),
   })
 
-  const res = await handler(req, {})
+  const res = await loginHandler(req, {})
   assert.equal(res.status, 500)
   const data = await res.json()
   assert.match(data.error, /ADMIN_PASSWORD is not configured/)
@@ -32,7 +33,7 @@ test('Fail closed: Missing SESSION_SECRET rejects login and session verification
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password: 'super-secret-password' }),
   })
-  const loginRes = await handler(loginReq, {})
+  const loginRes = await loginHandler(loginReq, {})
   assert.equal(loginRes.status, 500)
   const loginData = await loginRes.json()
   assert.match(loginData.error, /SESSION_SECRET is not configured/)
@@ -59,7 +60,7 @@ test('Fail closed: Missing GITHUB_TOKEN rejects save operations with 500', async
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password: 'super-secret-password' }),
   })
-  const loginRes = await handler(loginReq, {})
+  const loginRes = await loginHandler(loginReq, {})
   assert.equal(loginRes.status, 200)
   const setCookie = loginRes.headers.get('set-cookie') || ''
   const cookieMatch = setCookie.match(/admin_session=[^;]+/)
@@ -91,7 +92,7 @@ test('Configured flow: Full admin lifecycle when environment is configured', asy
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password: 'wrong-password' }),
   })
-  const badLoginRes = await handler(badLoginReq, {})
+  const badLoginRes = await loginHandler(badLoginReq, {})
   assert.equal(badLoginRes.status, 401)
 
   // 2. Correct password accepted
@@ -100,7 +101,7 @@ test('Configured flow: Full admin lifecycle when environment is configured', asy
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password: 'correct-studio-password' }),
   })
-  const goodLoginRes = await handler(goodLoginReq, {})
+  const goodLoginRes = await loginHandler(goodLoginReq, {})
   assert.equal(goodLoginRes.status, 200)
   const setCookie = goodLoginRes.headers.get('set-cookie') || ''
   const cookieMatch = setCookie.match(/admin_session=[^;]+/)
@@ -152,7 +153,7 @@ test('Publishing reports success only after GitHub updates the branch', async (t
   process.env.SESSION_SECRET = 'test-publish-secret'
   process.env.GITHUB_TOKEN = 'test-publish-token'
 
-  const login = await handler(new Request(`${BASE_URL}/api/admin/login`, {
+  const login = await loginHandler(new Request(`${BASE_URL}/api/admin/login`, {
     method: 'POST',
     body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
   }), {})
@@ -204,3 +205,44 @@ test('Publishing reports success only after GitHub updates the branch', async (t
   assert.match((await failure.json()).error, /GitHub branch update failed: 409/)
 })
 
+test('Login attempts are limited and the save function cannot be used to log in', async () => {
+  process.env.ADMIN_PASSWORD = 'test-limit-password'
+  process.env.SESSION_SECRET = 'test-limit-secret'
+  assert.equal(loginConfig.path, '/api/admin/login')
+  assert.deepEqual(loginConfig.rateLimit, { windowLimit: 5, windowSize: 180, aggregateBy: ['ip', 'domain'] })
+  assert.ok(!adminConfig.path.includes('/api/admin/login'))
+
+  const res = await handler(new Request(`${BASE_URL}/api/admin/login`, {
+    method: 'POST',
+    body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
+  }), {})
+  assert.equal(res.status, 404)
+  assert.equal(res.headers.get('set-cookie'), null)
+})
+
+test('Saves outside the photo folders are rejected before GitHub is contacted', async (t) => {
+  process.env.ADMIN_PASSWORD = 'test-path-password'
+  process.env.SESSION_SECRET = 'test-path-secret'
+  process.env.GITHUB_TOKEN = 'test-path-token'
+  const login = await loginHandler(new Request(`${BASE_URL}/api/admin/login`, {
+    method: 'POST',
+    body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
+  }), {})
+  const cookie = login.headers.get('set-cookie').split(';')[0]
+  const github = t.mock.method(globalThis, 'fetch', async () => assert.fail('GitHub must not be contacted'))
+  const save = (body) => handler(new Request(`${BASE_URL}/api/admin/save`, {
+    method: 'POST', headers: { cookie }, body: JSON.stringify(body),
+  }), {})
+
+  for (const path of [
+    'src/App.tsx', 'netlify.toml', 'photos/metadata.json', '.github/workflows/x.yml',
+    'photos/originals/../../src/App.jpg', 'photos/originals/./a.jpg', '/photos/originals/a.jpg',
+    'photos/originals/a.js', 'photos/originals\\..\\a.jpg', 'photos/other/a.jpg',
+  ]) {
+    const res = await save({ files: [{ path, contentBase64: 'dGVzdA==' }] })
+    assert.equal(res.status, 400, path)
+  }
+  assert.equal((await save({ pins: { not: 'a list' } })).status, 400)
+  assert.equal((await save([])).status, 400)
+  assert.equal(github.mock.callCount(), 0)
+})

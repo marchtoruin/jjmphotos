@@ -71,6 +71,14 @@ Drag it from one gallery folder into another. The next build shows it in the new
 
 Delete the file from its folder. The next build removes it from the website and deletes its generated web copies. The original is only deleted if you delete it.
 
+## Camera serial numbers
+
+Camera and lens serial numbers are removed automatically when the site is built and when photos are saved from the admin page. Image quality does not change. Other details, such as the camera model and lens name, are kept.
+
+Git also refuses to commit a photo that still has a serial number. In a new copy of the project, turn that check on once with `git config core.hooksPath .githooks`.
+
+Use JPEG exports. Other formats are refused when they contain embedded details that cannot be checked.
+
 ## Homepage hero, featured photos, and the About portrait
 
 Mark the homepage photograph with `hero: true` in `photos/metadata.json`. The homepage uses that photograph unless its metadata specifies a `heroCrop` filename in `photos/hero/`. The pipeline optimizes the crop separately from the gallery original.

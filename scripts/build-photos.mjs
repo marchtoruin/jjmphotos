@@ -1,4 +1,10 @@
 import { buildPhotos, defaultPhotoPaths } from './photo-pipeline.mjs'
+import { scrubPhotoFolder } from './photo-privacy.mjs'
+
+const scrubbed = await scrubPhotoFolder('photos')
+if (scrubbed.length > 0) {
+  console.log(`Removed camera serial numbers from ${scrubbed.length} photographs.`)
+}
 
 const result = await buildPhotos(defaultPhotoPaths())
 
