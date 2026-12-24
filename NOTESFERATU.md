@@ -22,13 +22,17 @@ Local storage is not cloud backup. Website data clearing, storage pressure, chan
 
 Notes created in the local `127.0.0.1` prototype do not automatically transfer here. Export/import a notebook ZIP if you want to move them. Installing/launching a Home Screen app can also use a separate browser storage context; install first, then use that copy as the notebook.
 
+## Checklists
+
+The coffin button in the Page toolbar turns the current line or the selected lines into checklist items and back. Items are stored in the note text as a leading ☐ or ☑, the same as the Android app, so backups move between the two. `checklist.js` draws a tappable copy of the text over the field while it has items; the two must keep identical font, padding and wrapping rules. iPhone Safari adds 3px of its own to textarea padding, which `style.css` matches. The fill color is a per-device setting in local storage (`notesferatu-coffin-color`) and is not part of backups. `assets/coffins.ttf` draws the two symbols everywhere else; rebuild it with `node scripts/notesferatu/make-coffin-font.mjs`.
+
 ## Maintenance
 
-- App source is plain JavaScript/CSS in `public/notesferatu/`; it needs no additional runtime packages or separate build step. The fflate ZIP module and Pirata One font are bundled with licenses.
+- App source is plain JavaScript/CSS in `public/notesferatu/`; it needs no additional runtime packages or separate build step. The fflate ZIP module and the Pirata One (wordmark), IM Fell English (titles) and Alegreya (text) fonts are bundled with licenses.
 - Production build and photography source are unchanged. Netlify routes for this subdirectory precede the photography SPA fallback. Missing app assets return an app-specific 404 instead of photography HTML.
 - When changing app runtime assets, bump the cache name in `sw.js` and versioned imports/styles in `index.html` and `app.js`. Do not clear IndexedDB or auto-reload unsaved edits to apply updates.
 - Built-in server requests are limited to the same origin's app assets. Keep the restrictive app-only CSP, JavaScript MIME types and no-cache headers. Do not add tracking scripts to this subdirectory.
-- Run `node --test scripts/notesferatu/*.test.mjs` for the dependency-free list, ordering, ZIP and offline-inventory tests. Broader local prototype checks also exercise IndexedDB rollback/reconnect and DOM editing; those passed before integration.
+- Run `node --test scripts/notesferatu/*.test.mjs` for the dependency-free list, checklist, ordering, ZIP and offline-inventory tests. Broader local prototype checks also exercise IndexedDB rollback/reconnect and DOM editing; those passed before integration.
 - A single-editor Web Lock prevents two active tabs from overwriting each other's notebook where supported. Close other app windows if the app says the crypt is already open.
 
-Current app version: 0.1.1. Android app code and paid Google Play setup are maintained separately.
+Current app version: 0.2.0. Android app code and paid Google Play setup are maintained separately.

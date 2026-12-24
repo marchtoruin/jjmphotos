@@ -1,5 +1,5 @@
 import { zipSync, unzipSync, strToU8, strFromU8 } from './vendor/browser.js';
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 export const uid = () => crypto.randomUUID();
 export const emptyBoard = () => ({items:[],strokes:[],grid:false,viewport:{x:0,y:0,scale:1}});
 export function makeNote(type='Page', parentId=null) { const now=Date.now(); return {id:uid(),title:'',body:'',type,parentId,createdAt:now,updatedAt:now,pinned:false,sortOrder:-now,photos:[],content:emptyBoard()}; }
@@ -10,12 +10,12 @@ export function listEdit(before, after, oldStart, oldEnd, caret) {
   const start=before.lastIndexOf('\n',oldStart-1)+1, line=before.slice(start,oldStart), added=after[oldStart];
   if(added===' ' && /^[\t ]*-$/.test(line)) return {text:after.slice(0,oldStart-1)+'•'+after.slice(oldStart),caret};
   if(added!=='\n') return {text:after,caret};
-  const m=line.match(/^([\t ]*)(?:(\d+)\.|([-•]))(?:[\t ]+(.*))?$/);
+  const m=line.match(/^([\t ]*)(?:(\d+)\.|([-•☐☑]))(?:[\t ]+(.*))?$/);
   if(!m) return {text:after,caret};
   const end=before.indexOf('\n',oldStart), rest=before.slice(oldStart,end<0?before.length:end);
   if(!(m[4]||'').trim()&&!rest.trim()) return {text:after.slice(0,start)+after.slice(caret),caret:start};
   if(m[2]&&!Number.isSafeInteger(Number(m[2])+1)) return {text:after,caret};
-  const prefix=m[1]+(m[3]?'•':`${Number(m[2])+1}.`)+' ';
+  const prefix=m[1]+(/[☐☑]/.test(m[3])?'☐':m[3]?'•':`${Number(m[2])+1}.`)+' ';
   return {text:after.slice(0,caret)+prefix+after.slice(caret),caret:caret+prefix.length};
 }
 export async function openDB() {

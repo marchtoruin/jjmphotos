@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {listEdit,makeNote,backupBytes,restoreBytes} from '../../public/notesferatu/model.js';
+import {COFFINS,checklistItems,inChecklist,toggleChecklist,removeMarker} from '../../public/notesferatu/checklist.js';
+const enter=(text,at=text.length)=>listEdit(text,text.slice(0,at)+'\n'+text.slice(at),at,at,at+1);
+test('Enter after an item adds an unchecked one, even after a checked item',()=>{assert.deepEqual(enter('☐ milk'),{text:'☐ milk\n☐ ',caret:9});assert.equal(enter('  ☑ milk').text,'  ☑ milk\n  ☐ ');});
+test('Enter between items adds one there and Enter on an empty item ends the list',()=>{assert.equal(enter('☐ a\n☐ b',3).text,'☐ a\n☐ \n☐ b');assert.deepEqual(enter('☐ a\n☐ '),{text:'☐ a\n',caret:4});});
+test('items are found with their state and only at line start',()=>{assert.deepEqual(checklistItems('hi\n ☑ a\nx ☐ b\n☐'),[{start:3,marker:4,end:7,checked:true},{start:14,marker:14,end:15,checked:false}]);assert.equal(inChecklist('hi\n☐ a',1),false);assert.equal(inChecklist('hi\n☐ a',3),true);});
+test('the button turns the caret line into an item and back, keeping the caret in place',()=>{assert.deepEqual(toggleChecklist('',0,0),{text:'☐ ',start:2,end:2});assert.deepEqual(toggleChecklist('a\nmilk\nb',4,4),{text:'a\n☐ milk\nb',start:6,end:6});assert.deepEqual(toggleChecklist('a\n☑ milk\nb',6,6),{text:'a\nmilk\nb',start:4,end:4});});
+test('selected lines convert together, replacing bullets and numbers and skipping blanks',()=>{const text='• a\n\n2. b\n☑ c';const on=toggleChecklist(text,0,text.length);assert.equal(on.text,'☐ a\n\n☐ b\n☐ c');assert.equal(toggleChecklist(on.text,0,on.text.length).text,'a\n\nb\nc');});
+test('backspacing beside a coffin removes the whole marker and nothing else',()=>{assert.deepEqual(removeMarker('x\n☐ a','x\n☐a',4,4,3),{text:'x\na',caret:2});assert.equal(removeMarker('☐ ab','☐ a',4,4,3),null);assert.equal(removeMarker('a ☐ b','a ☐b',4,4,3),null);});
+test('checklists survive a backup and the six colors match the app',async()=>{const n=makeNote();n.body='☑ cape\n☐ garlic';assert.equal(restoreBytes(await backupBytes([n],new Map())).notes[0].body,n.body);assert.equal(COFFINS.map(c=>c[0]).join(),'BLOOD,LIME,PURPLE,BLUE,BONE,BLACK');});
