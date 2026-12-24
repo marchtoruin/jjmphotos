@@ -1,6 +1,7 @@
 import { generatedHero, generatedPhotos } from './photos.generated'
 
 export type CategorySlug =
+  | 'recent-work'
   | 'travel-landscape'
   | 'japan'
   | 'atmosphere'
@@ -63,6 +64,12 @@ export interface GalleryCategory {
 }
 
 export const categories: GalleryCategory[] = [
+  {
+    slug: 'recent-work',
+    name: 'Recent Work',
+    eyebrow: 'New photographs',
+    description: 'The latest additions to the portfolio.',
+  },
   {
     slug: 'travel-landscape',
     name: 'Travel & Landscape',
@@ -137,7 +144,6 @@ const toPhotograph = (
 export const photographs = generated.map((photo) => toPhotograph(photo))
 
 const heroSource =
-  photographs.find((photo) => photo.title === 'Moss Portal') ??
   photographs.find((photo) => photo.hero) ??
   photographs[0]
 

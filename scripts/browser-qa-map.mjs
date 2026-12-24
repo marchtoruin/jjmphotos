@@ -426,6 +426,18 @@ async function runLiveBrowserQA() {
     `)
     await cdp.eval(`document.querySelector('button[aria-label*="Open photo viewer"]')?.click()`)
     await cdp.waitFor(`Boolean(document.querySelector('[role="dialog"]'))`, 6000)
+    const viewerFits = await cdp.eval(`
+      (() => {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        const dialog = document.querySelector('[role="dialog"]')
+        const toggle = document.querySelector('[aria-label="Map view"] button').getBoundingClientRect()
+        const frame = dialog.querySelector('.lightbox-photo').getBoundingClientRect()
+        return dialog.contains(document.elementFromPoint(toggle.x + toggle.width / 2, toggle.y + toggle.height / 2))
+          && frame.left >= 0 && frame.right <= innerWidth
+          && frame.top >= 0 && frame.bottom <= innerHeight
+      })()
+    `)
+    assert.ok(viewerFits, 'Mobile photo fits the viewport and the viewer covers the map controls')
     await cdp.eval(`document.querySelector('button[aria-label="Close image viewer"]')?.click()`)
     await cdp.waitFor(`!document.querySelector('[role="dialog"]')`, 6000)
     console.log('  ✓ Mobile touch selection and Lightbox open/close verified')

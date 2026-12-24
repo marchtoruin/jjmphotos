@@ -229,9 +229,13 @@ test('homepage hero crop is optimized without changing gallery originals', async
   const galleryPath = path.join(workspace.originalsRoot, 'Puget Sound', 'harbor-hero.jpg')
   const before = await stat(galleryPath)
   await writeJpeg(path.join(workspace.root, 'photos/hero', 'moss-portal-16x9.jpg'), '#1a2a1a')
+  assert.equal((await workspace.build()).hero, null)
+  workspace.metadata.photos['harbor-hero.jpg'].heroCrop = 'moss-portal-16x9.jpg'
+  await workspace.writeMetadata(workspace.metadata)
 
   const result = await workspace.build()
   assert.equal(result.hero?.id, 'hero-moss-portal')
+  assert.equal(result.hero.title, 'Last Light on the Sound')
   assert.equal(result.hero?.width / result.hero?.height, 80 / 60)
   assert.equal(result.photos.some((photo) => photo.id === 'hero-moss-portal'), false)
   assert.ok(result.hero.src.includes('hero-moss-portal'))

@@ -10,6 +10,7 @@ export interface PhotoEntry {
   orderByGallery?: Record<string, number>
   featuredOrder?: number
   hero?: boolean
+  heroCrop?: string
   portrait?: boolean
 }
 

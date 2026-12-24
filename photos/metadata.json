@@ -29,6 +29,10 @@
     {
       "folder": "Memory Lane Map",
       "slug": "memory-lane-map"
+    },
+    {
+      "folder": "Photo Drop",
+      "slug": "recent-work"
     }
   ],
   "photos": {
@@ -111,8 +115,7 @@
       "location": "Puget Sound, Washington",
       "orderByGallery": {
         "travel-landscape": 6
-      },
-      "featuredOrder": 4
+      }
     },
     "BK7A0605.jpg": {
       "id": "tl-06",
@@ -229,8 +232,7 @@
       "location": "Seattle, Washington",
       "orderByGallery": {
         "travel-landscape": 19
-      },
-      "featuredOrder": 1
+      }
     },
     "BK7A0716-Edit.jpg": {
       "id": "tl-19",
@@ -239,8 +241,7 @@
       "location": "Seattle, Washington",
       "orderByGallery": {
         "travel-landscape": 20
-      },
-      "featuredOrder": 3
+      }
     },
     "BK7A0759-Edit.jpg": {
       "id": "tl-20",
@@ -259,7 +260,7 @@
       "orderByGallery": {
         "travel-landscape": 22
       },
-      "hero": true
+      "heroCrop": "moss-portal-16x9.jpg"
     },
     "BK7A1059.jpg": {
       "id": "tl-22",
@@ -1506,6 +1507,79 @@
         "travel-landscape": 1
       },
       "location": "Kingston, Washington"
+    },
+    "BK7A3202.jpg": {
+      "id": "harbor-roost",
+      "title": "Harbor Roost",
+      "description": "Cormorants perched on a ferry dock structure in golden light",
+      "location": "Puget Sound, Washington",
+      "orderByGallery": {
+        "atmosphere": -2
+      },
+      "featuredOrder": 1
+    },
+    "BK7A2836.jpg": {
+      "id": "sun-through-scarlet",
+      "title": "Sun Through Scarlet",
+      "description": "Sunlight breaking through the red canopy of a Japanese maple",
+      "orderByGallery": {
+        "atmosphere": -1
+      },
+      "featuredOrder": 3
+    },
+    "BK7A2912-Edit-2.jpg": {
+      "id": "into-the-weather",
+      "title": "Into the Weather",
+      "description": "An airliner climbing into blue-gray clouds with its landing gear still down",
+      "orderByGallery": {
+        "atmosphere": 0
+      }
+    },
+    "BK7A2653.jpg": {
+      "id": "island-in-silver",
+      "title": "Island in Silver",
+      "description": "A small wooded island framed by still water and the autumn shoreline",
+      "location": "Western Washington",
+      "orderByGallery": {
+        "travel-landscape": -2
+      },
+      "featuredOrder": 4
+    },
+    "BK7A2358.jpg": {
+      "id": "gorge-in-autumn",
+      "title": "Gorge in Autumn",
+      "description": "Deep blue water winding between warm autumn slopes in the Columbia River Gorge",
+      "location": "Columbia River Gorge",
+      "orderByGallery": {
+        "travel-landscape": -1
+      }
+    },
+    "BK7A2477.jpg": {
+      "id": "waterfall-in-two-tiers",
+      "title": "Waterfall in Two Tiers",
+      "description": "A two-tier waterfall and footbridge framed by autumn foliage",
+      "location": "Columbia River Gorge",
+      "orderByGallery": {
+        "travel-landscape": 0
+      }
+    },
+    "BK7A2175.jpg": {
+      "id": "last-light-at-maryhill",
+      "title": "Last Light at Maryhill",
+      "description": "A stone opening at the memorial frames sunset over the Columbia River",
+      "location": "Maryhill, Washington"
+    },
+    "BK7A2738.jpg": {
+      "id": "light-over-deception-pass",
+      "title": "Light Over Deception Pass",
+      "description": "Late sunlight over a forested headland and blue water at Deception Pass",
+      "location": "Deception Pass, Washington",
+      "additionalGalleries": [
+        {
+          "slug": "travel-landscape"
+        }
+      ],
+      "hero": true
     }
   }
 }

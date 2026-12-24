@@ -151,6 +151,18 @@ export function SectionsTab({
         previewUrl,
         contentBase64: base64Data,
       })
+
+      // The homepage only uses an image in photos/hero/ when the hero photo names it.
+      const heroEntry = Object.entries(metadata.photos).find(([, photo]) => photo.hero)
+      if (heroEntry) {
+        onUpdateMetadata({
+          ...metadata,
+          photos: {
+            ...metadata.photos,
+            [heroEntry[0]]: { ...heroEntry[1], heroCrop: sanitizedFilename },
+          },
+        })
+      }
     }
     reader.readAsDataURL(file)
   }

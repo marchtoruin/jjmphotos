@@ -299,6 +299,8 @@ export function MapPage() {
                           srcSet={attachedPhotograph.srcSet}
                           sizes="(min-width: 768px) calc(42vw - 108px), calc(100vw - 84px)"
                           alt={attachedPhotograph.alt || attachedPhotograph.title}
+                          width={attachedPhotograph.width}
+                          height={attachedPhotograph.height}
                           className="block h-auto w-full md:h-full md:object-cover md:transition-transform md:duration-500 md:group-hover:scale-105"
                           loading="lazy"
                         />
