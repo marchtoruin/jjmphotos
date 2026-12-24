@@ -293,13 +293,13 @@ export function MapPage() {
                       className="group relative block w-full overflow-hidden border border-white/15 bg-void text-left transition-all hover:border-stone"
                       aria-label={`Open photo viewer for ${attachedPhotograph.title}`}
                     >
-                      <div className="relative aspect-[3/2] w-full overflow-hidden">
+                      <div className="relative w-full overflow-hidden md:aspect-[3/2]">
                         <img
                           src={attachedPhotograph.src}
                           srcSet={attachedPhotograph.srcSet}
                           sizes="(min-width: 768px) calc(42vw - 108px), calc(100vw - 84px)"
                           alt={attachedPhotograph.alt || attachedPhotograph.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="block h-auto w-full md:h-full md:object-cover md:transition-transform md:duration-500 md:group-hover:scale-105"
                           loading="lazy"
                         />
                         <div className="absolute inset-0 bg-void/20 transition-opacity group-hover:opacity-0" />

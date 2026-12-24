@@ -272,7 +272,7 @@ export function resolveCatalog({ originals, metadata }) {
 
     const title = entry?.title?.trim() || titleFromFilename(original.filename)
     const description = entry?.description?.trim() || title
-    const primaryOrder = parsed.order ?? entry?.orderByGallery?.[original.primarySlug] ?? null
+    const primaryOrder = entry?.orderByGallery?.[original.primarySlug] ?? parsed.order ?? null
 
     const additionalGalleries = []
     if (Array.isArray(entry?.additionalGalleries)) {
@@ -285,7 +285,7 @@ export function resolveCatalog({ originals, metadata }) {
         }
         additionalGalleries.push({
           slug: placement.slug,
-          order: Number.isFinite(placement.order) ? placement.order : null,
+          order: entry.orderByGallery?.[placement.slug] ?? (Number.isFinite(placement.order) ? placement.order : null),
         })
       }
     }

@@ -219,6 +219,7 @@ async function dragMarkerWithTouch(cdp, deltaX = 60, deltaY = 60) {
 
 async function runLiveBrowserQA() {
   const initialRepoPins = readFileSync('src/data/mapPins.json', 'utf8')
+  const expectedPinCount = JSON.parse(initialRepoPins).length
   console.log('=== Starting Live Browser QA for /map ===')
 
   // 1. Start Vite dev server on isolated port
@@ -269,19 +270,19 @@ async function runLiveBrowserQA() {
 
     await cdp.send('Page.navigate', { url: `http://localhost:${serverPort}/map` })
     await cdp.waitFor('document.readyState === "complete"')
-    await cdp.waitFor('document.querySelectorAll(".custom-map-pin").length === 9', 12000)
+    await cdp.waitFor(`document.querySelectorAll(".custom-map-pin").length === ${expectedPinCount}`, 12000)
 
     await cdp.waitFor(`Boolean(document.querySelector('.leaflet-container[data-basemap-ready="true"]'))`, 20000)
 
-    // Verify 9 pins rendered on map
+    // Verify pins rendered on map
     const mapPinCount = await cdp.eval('document.querySelectorAll(".custom-map-pin").length')
-    assert.equal(mapPinCount, 9, 'All nine seed pins rendered on map')
-    console.log(`  ✓ Map pins verified: ${mapPinCount}/9 present`)
+    assert.equal(mapPinCount, expectedPinCount, 'All saved pins rendered on map')
+    console.log(`  ✓ Map pins verified: ${mapPinCount}/${expectedPinCount} present`)
 
-    // Verify 9 items in location list
+    // Verify items in location list
     const listCount = await cdp.eval('document.querySelectorAll("[role=\'listbox\'] button").length')
-    assert.equal(listCount, 9, 'All nine seed locations listed in side index')
-    console.log(`  ✓ Location index verified: ${listCount}/9 present`)
+    assert.equal(listCount, expectedPinCount, 'All saved locations listed in side index')
+    console.log(`  ✓ Location index verified: ${listCount}/${expectedPinCount} present`)
 
     // Verify ferry pin custom icon and badge
     const ferryBadge = await cdp.eval(`
@@ -311,6 +312,12 @@ async function runLiveBrowserQA() {
     const hasViewFrame = await cdp.eval(`Boolean(document.querySelector('button[aria-label*="Open photo viewer"]'))`)
     assert.ok(hasViewFrame, 'Narbeck Wetland displays attached frame photo card with View Frame button')
     console.log('  ✓ Pin to photo selection verified (Narbeck Wetland card and attached frame displayed)')
+
+    await cdp.eval(`document.querySelector('[data-pin-id="pin-mwqzembd"]')?.click()`)
+    await cdp.waitFor(`(() => {
+      const frame = document.querySelector('button[aria-label="Open photo viewer for Beach and Birds"] img')
+      return frame?.complete && frame.naturalWidth > 0 && frame.currentSrc.includes('map-edmonds-ferry')
+    })()`)
 
     // Photo to Pin Selection: click Maryhill Stonehenge Memorial from list
     await cdp.eval(`
@@ -386,7 +393,7 @@ async function runLiveBrowserQA() {
 
     await cdp.send('Page.navigate', { url: `http://localhost:${serverPort}/map` })
     await cdp.waitFor('document.readyState === "complete"')
-    await cdp.waitFor('document.querySelectorAll(".custom-map-pin").length === 9', 10000)
+    await cdp.waitFor(`document.querySelectorAll(".custom-map-pin").length === ${expectedPinCount}`, 10000)
 
     // Verify mobile layout: map is top, details rail is below
     const layoutIsStacked = await cdp.eval(`

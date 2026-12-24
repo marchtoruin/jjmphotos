@@ -35,6 +35,7 @@ interface GeneratedPhoto {
 
 export interface Photograph {
   id: string
+  filename: string
   src: string
   thumbnailSrc: string
   srcSet: string
@@ -113,6 +114,7 @@ const toPhotograph = (
   placement: GalleryPlacement = photo.galleries[0],
 ): Photograph => ({
   id: photo.id,
+  filename: photo.source.slice(photo.source.lastIndexOf('/') + 1),
   src: photo.src,
   thumbnailSrc: photo.thumbnailSrc,
   srcSet: photo.srcSet,
@@ -170,7 +172,7 @@ export const getCategory = (slug?: string) =>
 export const getPhotoById = (id: string) =>
   photographs.find((photo) => photo.id === id)
 
-export const getPhotosByCategory = (category: CategorySlug) =>
+export const getPhotosByCategory = (category: string) =>
   generated
     .flatMap((photo) => {
       const placement = photo.galleries.find((gallery) => gallery.slug === category)

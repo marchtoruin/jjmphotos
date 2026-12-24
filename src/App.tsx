@@ -11,6 +11,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PortfolioPage } from './pages/PortfolioPage'
 
 const MapPage = lazy(() => import('./pages/MapPage').then(({ MapPage }) => ({ default: MapPage })))
+const AdminPage = lazy(() => import('./admin/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -33,6 +34,7 @@ function AnimatedRoutes() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/challenges" element={<ChallengesPage />} />
+          <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
           <Route path="/404" element={<NotFoundPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
