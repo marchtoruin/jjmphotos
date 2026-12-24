@@ -96,7 +96,13 @@ export function MapStage({
 
     mapRef.current = map
 
+    // Leaflet only tracks window resizes. A page scrollbar appearing also narrows
+    // the map, which would leave the active pin off-center.
+    const resizeObserver = new ResizeObserver(() => map.invalidateSize({ animate: false }))
+    resizeObserver.observe(containerRef.current)
+
     return () => {
+      resizeObserver.disconnect()
       map.remove()
       mapRef.current = null
       markersRef.current.clear()
