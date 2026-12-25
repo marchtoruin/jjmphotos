@@ -130,6 +130,6 @@ async function boot(){applyCoffin();try{
   db=await openDB();const data=await readAll(db);notes=data.notes;photos=data.photos;lastBackup=data.lastBackup;
   const count=photos.size;gc();if(photos.size!==count){revision++;await flush();}
   const id=new URLSearchParams(location.hash.slice(1)).get('note');current=notes.find(n=>n.id===id)||null;if(current)renderEditor();else renderHome();
-  if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>toast('Offline cache could not start. Keep this page open while checking.'));}
+  if('serviceWorker'in navigator){navigator.serviceWorker.register('/notesferatu/sw.js',{scope:'/notesferatu/'}).catch(()=>toast('Offline cache could not start. Keep this page open while checking.'));}
 }catch(e){app.replaceChildren();const message=el('div','empty');message.append(el('h2','','Your crypt could not open.'),el('p','','Local storage is unavailable. Try a normal Safari window instead of private browsing, and check free device space.'),button('Try again',()=>location.reload(),{cls:'primary'}));app.append(message);}}
 boot();
